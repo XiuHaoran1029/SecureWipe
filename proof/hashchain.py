@@ -39,7 +39,7 @@ def load_last_hash(record_file: Path | None = None) -> str:
     path = Path(record_file) if record_file else record_file_path()
     if not path.exists():
         return GENESIS
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))
     if not raw:
         return GENESIS
     return raw[-1]["record_hash"]

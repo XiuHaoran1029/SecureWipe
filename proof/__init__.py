@@ -89,7 +89,7 @@ def load_records(record_file: str | Path | None = None) -> list[DestroyRecord]:
     path = Path(record_file) if record_file else record_file_path()
     if not path.exists():
         return []
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))
     return [DestroyRecord.model_validate(item) for item in raw]
 
 
