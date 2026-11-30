@@ -1,0 +1,17 @@
+{
+  "whitelist_roots": [
+    "./samples",
+    "./data/testdata"
+  ],
+  "deny_paths": [
+    "C:\\Windows",
+    "C:\\Program Files",
+    "C:\\Program Files (x86)"
+  ],
+  "operator_default": "operator-A",
+  "data_dir": "./data",
+  "destroy_record_file": "./data/destroy_records.json",
+  "audit_log_file": "./data/audit.log",
+  "overwrite_chunk_size": 1048576,
+  "max_file_size_mb": 4096
+}

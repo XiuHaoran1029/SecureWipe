@@ -1,0 +1,15 @@
+# 后端（必装）
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+
+# 哈希/签名（标准库 hashlib 之外的可选签名增强）
+cryptography>=42.0
+
+# 测试
+pytest>=8.0
+
+# 实验图表（成员 D 使用）
+matplotlib>=3.8
+
+# 说明：前端 frontend/ 依赖见 frontend/package.json，需单独 npm install
