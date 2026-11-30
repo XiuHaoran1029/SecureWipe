@@ -1,5 +1,104 @@
 # 成员任务指南（B / C / D）
 
+## 0. 仓库地址与开工指引（先看这里）
+
+**GitHub 仓库**：https://github.com/XiuHaoran1029/SecureWipe
+
+**分支规范**：每人从 `main` 拉出自己的开发分支，**只推自己的分支，不直接推 `main`**，完成后发起 Pull Request 由 A 合并。
+
+| 成员 | 开发分支 | 负责目录 |
+|------|---------|---------|
+| B | `dev/B-eraser` | `eraser/`、`tests/test_eraser.py` |
+| C | `dev/C-proof-audit` | `proof/`、`audit/`、`tests/test_proof.py`、`tests/test_audit.py` |
+| D | `dev/D-gui-tests` | `frontend/`、`scripts/`、`tests/test_functional.py` |
+
+**拉取与开发流程**（四人相同）：
+
+```bash
+git clone https://github.com/XiuHaoran1029/SecureWipe.git
+cd SecureWipe
+git checkout -b dev/你的分支名
+pip install -r requirements.txt
+# …开发…
+git add 你改的文件
+git commit -m "feat: 简述"
+git push -u origin dev/你的分支名
+# 然后在 GitHub 上发起 Pull Request → main
+```
+
+### 给你的 AI Agent 的提示词（复制即用）
+
+> 把下面整段话直接发给你的编码 Agent（Claude Code / Cursor / Codex / MiMo 等），它会自动克隆仓库并开工。
+
+**成员 B —— 擦除引擎：**
+
+```text
+请帮我完成「敏感文件安全擦除」课程项目中擦除引擎模块的开发。请按以下步骤执行：
+
+1. 克隆项目仓库：git clone https://github.com/XiuHaoran1029/SecureWipe.git
+2. 进入项目目录并创建开发分支：git checkout -b dev/B-eraser
+3. 安装依赖：pip install -r requirements.txt
+4. 先完整阅读 interfaces.md（接口契约，重点 §2 数据模型与 §4.1 eraser 签名）和 docs/任务指南_BCD.md 中「成员 B」章节，理解任务后再动手。
+
+我的任务范围（只改这些文件，不碰其他目录）：
+- eraser/algorithms.py：实现三个覆写算法——overwrite_single（单遍随机字节覆写）、overwrite_dod3（三遍 0x00→随机→0xFF）、overwrite_random_n（N 遍随机覆写）
+- eraser/__init__.py：重写 erase_file() 函数体（当前是 Mock），完成「计算 sha256_before → 分块覆写（每遍 flush + os.fsync）→ 删除文件」，保留函数签名不变
+- tests/test_eraser.py：编写单元测试，覆盖单文件擦除、三算法、文件不存在、大文件性能等场景
+
+实现要求：
+- 随机源用 secrets.token_bytes 或 os.urandom，禁止 random 模块
+- 分块写入，块大小从 config.json 读 overwrite_chunk_size
+- 所有异常封装进 EraseResult(error=...)，不向调用方抛裸异常
+- 开发过程中用临时文件测试，不要动 samples/ 和 data/ 以外的真实文件
+
+完成后运行 pytest tests/ -q 确认全绿，git commit 并 git push -u origin dev/B-eraser。
+```
+
+**成员 C —— 销毁证明与审计：**
+
+```text
+请帮我完成「敏感文件安全擦除」课程项目中销毁证明与审计模块的开发。请按以下步骤执行：
+
+1. 克隆项目仓库：git clone https://github.com/XiuHaoran1029/SecureWipe.git
+2. 进入项目目录并创建开发分支：git checkout -b dev/C-proof-audit
+3. 安装依赖：pip install -r requirements.txt
+4. 先完整阅读 interfaces.md（接口契约，重点 §2 数据模型、§3 哈希链算法、§4.2/4.3 签名）和 docs/任务指南_BCD.md 中「成员 C」章节。
+
+我的任务范围（只改这些文件，不碰 eraser/ 和 frontend/）：
+- proof/__init__.py：完善 create_record()（记录库持久化）、export_records()（JSON/CSV 导出，CSV 用 utf-8-sig）、verify_records()（篡改检测，返回 broken_at 精确定位断链点）
+- proof/hashchain.py：校对哈希链实现与 interfaces.md §3 一致（已由 A 定义语义）
+- audit/__init__.py：完善 log_event / query_events / export_log（JSONL 追加写、过滤查询、CSV 导出），注意多线程下加 threading.Lock
+- tests/test_proof.py 与 tests/test_audit.py：单元测试覆盖哈希链衔接、篡改检出、断链检出、CSV 导出、审计过滤等场景（用例清单见任务指南 C-T1～C-T9）
+- 可选加分：本机密钥对签名（cryptography 库），写入 DestroyRecord.signature 并支持验真
+
+开发时用模拟 EraseResult 造数据即可，无需真实擦除（参考任务指南「独立自测方法」）。
+完成后运行 pytest tests/ -q 确认全绿，git commit 并 git push -u origin dev/C-proof-audit。
+```
+
+**成员 D —— GUI 与测试实验：**
+
+```text
+请帮我完成「敏感文件安全擦除」课程项目中前端界面与测试实验的开发。请按以下步骤执行：
+
+1. 克隆项目仓库：git clone https://github.com/XiuHaoran1029/SecureWipe.git
+2. 进入项目目录并创建开发分支：git checkout -b dev/D-gui-tests
+3. 安装依赖：pip install -r requirements.txt
+4. 先完整阅读 interfaces.md（接口契约，重点 §5 FastAPI 接口）和 docs/任务指南_BCD.md 中「成员 D」章节。
+
+我的任务范围（只改这些文件，不碰 eraser/、proof/、audit/）：
+- frontend/：Vue3 前端（骨架已搭好）——完善四个面板（扫描/擦除/销毁证明/审计日志），重点是进度条、二次确认弹窗、结果高亮、耗时统计展示
+- scripts/generate_samples.py：生成 txt/jpg/docx/zip 混合测试样本（含 1 个 5MB 大文件），CLI 调用方式 python main.py init-samples
+- scripts/exp_recover.py：恢复对比实验（普通删除 vs 安全擦除），输出对比表到 results/
+- scripts/exp_perf.py：性能实验（文件大小×算法×遍数），输出 CSV 表格 + matplotlib 折线图到 results/
+- tests/test_functional.py：功能测试用例（覆盖任务说明书 T1–T5）
+
+前端开发方法：先跑 python main.py serve 启动后端（Mock 引擎已可跑通全流程），再 cd frontend && npm install && npm run dev。
+实验脚本要可独立复现，参数写清楚。
+完成后运行 pytest tests/ -q 与 npm run build 确认无误，git commit 并 git push -u origin dev/D-gui-tests。
+```
+
+---
+
 > 前置：先读 `interfaces.md`（接口契约）和 `README.md`（运行方式）。
 > 当前仓库已包含 Mock 实现，CLI 全流程可跑通。各成员**只替换自己模块的实现**，保留函数签名不变。
 > 接口冻结时间：第 2 周末。此后只修 bug、补文档，不改字段名。
