@@ -15,6 +15,7 @@
 | **P3** | 低 | `app/api/server.py::api_verify` | 优先接受客户端上传的 `records` 数组做校验 | 校验对象可被调用方替换，只能证明「这份数据未被改」，不能证明「记录库未被改」 | 默认走 `record_file`（服务端路径），`records` 仅作预览用途并明确提示 | 未修复 |
 | **P4** | 低 | `app/api/server.py::api_erase` 异常分支 | `except PermissionError as e:` 与 `except Exception:` 只置 `state=failed`，丢弃 `e` 的详情 | 前端只能显示通用失败文案，用户无法判断是「令牌失效」还是「路径被拒」 | 给 `TaskStatus` 增加 `error: str \| None` 字段（需 A 同步接口文档） | 未修复 |
 | **P5** | 低 | `app/api/server.py::api_erase` | 只校验 `paths` 非空，不校验这些路径是否来自同一次扫描（与 P1 同源） | 可绕过「先扫描再确认」的流程约束，直接对白名单内任意路径发起擦除 | 同 P1：文件清单以服务端 token 记录为准，忽略客户端 `paths` | 未修复 |
+| **P6** | 中 | `tests/test_smoke.py::test_erase_mock_flow` | 冒烟测试直接 `scan_paths(samples)` 并擦除整目录 | 每跑一次 `pytest`，`samples/manifest.json` 与 `samples/.gitkeep` 就被真实删除：实验脚本因缺 manifest 失败、`git status` 出现删除、答辩演示数据被破坏（已实测复现） | 冒烟测试改用白名单内的独立目录（如 `data/testdata/_smoke/`），或测试结束自动 `init-samples` 重建 | 未修复（D 侧以 `python main.py init-samples` 兜底） |
 
 ### 复现 P1
 
@@ -67,3 +68,4 @@ pytest tests/test_functional.py::test_t4_cancel_confirmation_keeps_files -v  # o
 1. **P1 未修复前，Web 界面的二次确认只是 UI 约束**，不能作为安全边界；答辩演示时建议说明「令牌校验在 orchestrator 层生效，HTTP 层修复中」。
 2. `results/` 不在版本库内（P2），报告引用图表时需确认本地已跑过实验脚本。
 3. 性能数据与磁盘/杀毒软件强相关，跨机器复现只保证趋势，不保证绝对值。
+4. P6 未修复前，每次 `pytest` 后都需重新执行 `python main.py init-samples`，否则 `samples/manifest.json` 缺失会导致 `exp_recover.py` 直接退出。
