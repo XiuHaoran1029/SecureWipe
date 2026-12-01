@@ -285,7 +285,8 @@ def print_report(report: ScanReport) -> None:
 
 def run_demo(output: Path) -> int:
     """内置对比演示：构建模拟磁盘镜像 → 两种删除方式 → 同一恢复引擎扫描对比。"""
-    from eraser.algorithms import overwrite_dod3, overwrite_single, random_bytes
+    # 覆写模拟直接用标准库随机源，保持本工具零第三方依赖
+    import io
 
     work = PROJECT_ROOT / "data" / "testdata" / "recover_demo"
     work.mkdir(parents=True, exist_ok=True)
@@ -342,8 +343,7 @@ def run_demo(output: Path) -> int:
     for entry in index["files"]:
         if entry["group"] == "B":
             off, sz = entry["offset"], entry["size"]
-            # 用真实覆写算法覆盖数据区（直接写入镜像对应区域）
-            import io
+            # 用覆写语义覆盖数据区（直接写入镜像对应区域）
             fake = io.BytesIO()
             fake.write(bytes(body[off:off + sz]))
             fake.seek(0)
@@ -351,7 +351,7 @@ def run_demo(output: Path) -> int:
             fake.seek(0)
             fake.write(b"\x00" * sz)
             fake.seek(0)
-            fake.write(random_bytes(sz))
+            fake.write(os.urandom(sz))
             fake.seek(0)
             fake.write(b"\xff" * sz)
             body[off:off + sz] = fake.getvalue()[:sz]
