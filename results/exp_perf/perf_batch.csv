@@ -1,0 +1,3 @@
+﻿files,file_size_bytes,algo,rounds,total_ms,avg_ms_per_file,files_per_sec,success_count,success
+100,1024,single,1,749,7.49,133.5,100,True
+1000,1024,single,1,7415,7.42,134.9,1000,True

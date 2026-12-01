@@ -1,0 +1,5 @@
+﻿group,group_label,files,recovered,recover_rate_pct,marker_hits,image_mb,image_mb_used
+plain_delete,普通删除（仅清索引）,11,11,100.0,72,32,32.0
+erase_single,安全擦除 single ×1,11,0,0.0,0,32,32.0
+erase_dod3,安全擦除 dod3 ×3,11,0,0.0,0,32,32.0
+erase_random_n3,安全擦除 random_n ×3,11,0,0.0,0,32,32.0

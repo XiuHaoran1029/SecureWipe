@@ -1,0 +1,21 @@
+﻿file,group,file_gone,app_can_read,engine_success,elapsed_ms,note
+txt/客户名单_01.txt,plain_delete,True,False,,0,os.remove 删除目录项，数据簇未覆写
+txt/客户名单_01.txt,erase_single,True,False,True,3,覆写 + fsync + 删除
+txt/客户名单_01.txt,erase_dod3,True,False,True,7,覆写 + fsync + 删除
+txt/客户名单_01.txt,erase_random_n3,True,False,True,7,覆写 + fsync + 删除
+jpg/证件照_01.jpg,plain_delete,True,False,,0,os.remove 删除目录项，数据簇未覆写
+jpg/证件照_01.jpg,erase_single,True,False,True,3,覆写 + fsync + 删除
+jpg/证件照_01.jpg,erase_dod3,True,False,True,7,覆写 + fsync + 删除
+jpg/证件照_01.jpg,erase_random_n3,True,False,True,7,覆写 + fsync + 删除
+docx/合同草案_01.docx,plain_delete,True,False,,0,os.remove 删除目录项，数据簇未覆写
+docx/合同草案_01.docx,erase_single,True,False,True,10,覆写 + fsync + 删除
+docx/合同草案_01.docx,erase_dod3,True,False,True,7,覆写 + fsync + 删除
+docx/合同草案_01.docx,erase_random_n3,True,False,True,7,覆写 + fsync + 删除
+zip/归档包_01.zip,plain_delete,True,False,,0,os.remove 删除目录项，数据簇未覆写
+zip/归档包_01.zip,erase_single,True,False,True,9,覆写 + fsync + 删除
+zip/归档包_01.zip,erase_dod3,True,False,True,7,覆写 + fsync + 删除
+zip/归档包_01.zip,erase_random_n3,True,False,True,7,覆写 + fsync + 删除
+csv/员工台账_01.csv,plain_delete,True,False,,0,os.remove 删除目录项，数据簇未覆写
+csv/员工台账_01.csv,erase_single,True,False,True,3,覆写 + fsync + 删除
+csv/员工台账_01.csv,erase_dod3,True,False,True,7,覆写 + fsync + 删除
+csv/员工台账_01.csv,erase_random_n3,True,False,True,7,覆写 + fsync + 删除
