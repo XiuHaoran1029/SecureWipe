@@ -25,9 +25,12 @@ def _abs(p: str) -> Path:
 
 
 def load_raw_config() -> dict:
-    """读取 config.json 原始 dict；文件缺失/损坏时返回空 dict（用默认值兜底）。"""
+    """读取 config.json 原始 dict；文件缺失/损坏时返回空 dict（用默认值兜底）。
+
+    用 utf-8-sig 兼容带 BOM 的文件（Windows 工具编辑后常见，与 proof 侧 A 的修复保持一致）。
+    """
     try:
-        return json.loads(get_config_path().read_text(encoding="utf-8"))
+        return json.loads(get_config_path().read_text(encoding="utf-8-sig"))
     except Exception:
         return {}
 

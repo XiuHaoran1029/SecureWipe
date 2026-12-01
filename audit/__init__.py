@@ -47,7 +47,7 @@ def query_events(
 
     events: list[AuditEvent] = []
     with _LOG_LOCK:
-        with open(log_file, "r", encoding="utf-8") as f:
+        with open(log_file, "r", encoding="utf-8-sig") as f:  # 兼容带 BOM 的日志文件
             for line in f:
                 line = line.strip()
                 if not line:
