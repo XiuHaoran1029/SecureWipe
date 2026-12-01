@@ -326,14 +326,8 @@ def test_api_whitelist_403(api_client):
     assert "白名单" in resp.json()["detail"]
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason="已知接口缺陷（已反馈 A）：server.api_erase 用请求里的 confirm_token 重建 "
-           "ScanResult，使 erase_targets 的令牌比对恒成立，二次确认在 HTTP 层失效。"
-           "orchestrator 层校验正常，见 test_t4_cancel_confirmation_keeps_files。",
-)
 def test_api_rejects_invalid_token(api_client, sandbox):
-    """接口层二次确认：错误令牌必须拒绝且不动文件（当前实现未通过，留作回归哨兵）。"""
+    """P1 回归测试：错误令牌必须拒绝且不动文件（服务端持有扫描结果，不信任客户端 token）。"""
     target = _write(sandbox / "api_token.txt", b"token guard check")
 
     scan = api_client.post("/api/scan", json={"path": str(sandbox), "recursive": False}).json()

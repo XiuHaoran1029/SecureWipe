@@ -9,9 +9,12 @@ venv/
 data/*
 !data/.gitkeep
 
-# 实验输出
+# 实验输出（表格/图/报告随仓库分发，P2 修复）
 results/*
 !results/.gitkeep
+!results/**/*.csv
+!results/**/*.png
+!results/**/*.md
 
 # 测试样本（由脚本生成）
 samples/*

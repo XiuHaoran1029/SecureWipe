@@ -89,3 +89,4 @@ class TaskStatus(BaseModel):
     current_file: str | None = None
     results: list[EraseResult] = Field(default_factory=list)
     records: list[DestroyRecord] = Field(default_factory=list)
+    error: str | None = None
