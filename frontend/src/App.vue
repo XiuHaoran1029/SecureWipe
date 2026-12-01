@@ -1,66 +1,91 @@
 <template>
-  <div class="app">
-    <header>
-      <h1>安全擦除与销毁验证工具</h1>
-      <nav>
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          :class="{ active: currentTab === tab.id }"
-          @click="currentTab = tab.id"
-        >{{ tab.label }}</button>
-      </nav>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>敏感文件安全擦除与销毁验证</h1>
+          <p>多轮覆写 · 哈希链销毁证明 · 审计留痕 · 仅限本地模拟数据</p>
+        </div>
+      </div>
+      <div class="status" :title="healthText">
+        <span class="dot" :class="health"></span>
+        {{ healthText }}
+      </div>
     </header>
 
+    <nav class="steps">
+      <button
+        v-for="(tab, i) in TABS"
+        :key="tab.id"
+        class="step"
+        :class="{ active: store.activeTab === tab.id, done: stepState(tab.id) === 'done' }"
+        @click="go(tab.id)"
+      >
+        <span class="step-idx">{{ stepState(tab.id) === 'done' ? '✓' : i + 1 }}</span>
+        <span class="step-txt">
+          <b>{{ tab.label }}</b>
+          <small>{{ subtitle(tab) }}</small>
+        </span>
+      </button>
+    </nav>
+
     <main>
-      <!-- 成员 D：将各面板实现为独立组件 -->
-      <ScanPanel v-if="currentTab === 'scan'" />
-      <ErasePanel v-else-if="currentTab === 'erase'" />
-      <RecordsPanel v-else-if="currentTab === 'records'" />
-      <AuditPanel v-else-if="currentTab === 'audit'" />
-      <section v-else class="placeholder">
-        <p>面板「{{ currentTab }}」待成员 D 实现。</p>
-      </section>
+      <keep-alive>
+        <component :is="currentPanel" />
+      </keep-alive>
     </main>
 
-    <footer>
-      <small>数据安全课程项目 · 仅限本地测试环境使用模拟数据</small>
+    <footer class="muted" style="margin-top:22px;text-align:center;font-size:12px">
+      SecureWipe · 数据安全课程项目 · 擦除不可恢复，请只对测试目录操作
     </footer>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import api from './api.js'
+import { TABS, go, stepState, store } from './store.js'
+import { formatBytes } from './utils/format.js'
 import ScanPanel from './components/ScanPanel.vue'
 import ErasePanel from './components/ErasePanel.vue'
 import RecordsPanel from './components/RecordsPanel.vue'
 import AuditPanel from './components/AuditPanel.vue'
 
-const tabs = [
-  { id: 'scan', label: '1. 扫描' },
-  { id: 'erase', label: '2. 擦除' },
-  { id: 'records', label: '3. 销毁证明' },
-  { id: 'audit', label: '4. 审计日志' },
-]
-const currentTab = ref('scan')
-</script>
+const panels = { scan: ScanPanel, erase: ErasePanel, records: RecordsPanel, audit: AuditPanel }
+const currentPanel = computed(() => panels[store.activeTab] || ScanPanel)
 
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f5f6fa; color: #2d3436; }
-.app { max-width: 960px; margin: 0 auto; padding: 24px; }
-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-header h1 { font-size: 1.3rem; }
-nav { display: flex; gap: 8px; }
-nav button {
-  padding: 8px 16px; border: 1px solid #dfe6e9; border-radius: 6px;
-  background: #fff; cursor: pointer; font-size: 0.9rem;
+const health = ref('')
+const healthText = ref('检查后端连接…')
+
+onMounted(async () => {
+  try {
+    const h = await api.health()
+    health.value = 'ok'
+    healthText.value = `后端在线 · v${h.version}`
+  } catch {
+    health.value = 'bad'
+    healthText.value = '后端离线（python main.py serve）'
+  }
+})
+
+function subtitle(tab) {
+  if (tab.id === 'scan') {
+    return store.scan ? `${store.scan.files.length} 个文件 · ${formatBytes(store.scan.total_size)}` : tab.hint
+  }
+  if (tab.id === 'erase') {
+    return store.selected.length ? `已选 ${store.selected.length} 个文件` : tab.hint
+  }
+  if (tab.id === 'records') {
+    const n = store.lastTask?.records?.length
+    return n ? `本次生成 ${n} 条记录` : tab.hint
+  }
+  return tab.hint
 }
-nav button.active { background: #0984e3; color: #fff; border-color: #0984e3; }
-main {
-  background: #fff; border-radius: 10px; padding: 24px;
-  min-height: 420px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-}
-.placeholder { color: #636e72; padding: 40px; text-align: center; }
-footer { margin-top: 16px; text-align: center; color: #b2bec3; }
-</style>
+</script>
